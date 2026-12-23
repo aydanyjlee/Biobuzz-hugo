@@ -5,21 +5,21 @@ import java.util.function.DoubleSupplier;
 import org.firstinspires.ftc.teamcode.lib.Command;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 
-// Holds the flywheel at a target velocity until interrupted or cancelled; the PID loop is in periodic().
+// Holds the flywheel at a target RPM until interrupted or cancelled; the PID loop is in periodic().
 public class SetShooterVelocity extends Command {
 
     private final ShooterSubsystem shooter;
-    private final DoubleSupplier velocity;
+    private final DoubleSupplier rpm;
 
-    public SetShooterVelocity(ShooterSubsystem shooter, DoubleSupplier velocity) {
+    public SetShooterVelocity(ShooterSubsystem shooter, DoubleSupplier rpm) {
         this.shooter = shooter;
-        this.velocity = velocity;
+        this.rpm = rpm;
         addRequirements(shooter);
     }
 
     @Override
     public void execute() {
-        shooter.setTargetVelocity(velocity.getAsDouble());
+        shooter.setTargetRpm(rpm.getAsDouble());
     }
 
     @Override

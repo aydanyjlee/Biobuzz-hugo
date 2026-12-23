@@ -17,7 +17,7 @@ opmode/          TeleOp / Autonomous / tuning OpModes — wiring only
 
 Owns exactly one mechanism's hardware objects (motors, servos, sensors) and nothing else.
 Extends `Subsystem`, registers itself automatically. Public methods are small and direct
-(`setTargetVelocity`, `setPowers`, `setPosition`) — never a gamepad, a command, or another subsystem.
+(`setTargetRpm`, `setPowers`, `setPosition`) — never a gamepad, a command, or another subsystem.
 Any closed-loop control (PID, feedforward) lives in `periodic()`, reading gains from `Configs`
 every loop so Dashboard edits apply live. Examples: `ShooterSubsystem`,
 `IntakeSubsystem`, `FlowerSubsystem`, `DrivetrainSubsystem`.
@@ -53,20 +53,29 @@ if you're computing something here, it belongs in a subsystem or command instead
 | Input | Action |
 |---|---|
 | Left stick / right stick X | Field-centric drive / turn |
-| Options | Reset heading |
+| Options | Make the current direction "forward" for driving (Pinpoint x/y are unaffected) |
 | Left trigger (hold) | Intake |
 | Right trigger (hold) | Feed the shooter |
 | Left bumper (hold) | Eject |
-| Right bumper (hold) | Spin flywheel to `SHOOT_VELOCITY`; otherwise it idles at `IDLE_POWER` |
+| Right bumper (hold) | Spin flywheel to the speed for the current distance (`SHOOT_RPM` while `USE_DISTANCE_TABLE` is off); otherwise it idles at `IDLE_POWER` |
+| D-pad up / down | Tell the robot our far / audience-side CELL is the one facing up (press after each tip) |
 | Square / triangle / cross | Flower low / high / mid (square and triangle are ignored while right bumper is held) |
 
 ## Before running on the robot
 
 - **Names** - the hardware config on the Driver Station must have `FL`, `FR`, `BL`, `BR`, `imu`,
   `intake`, `index`, `shooterL`, `shooterR`, `flowerL`, `flowerR`,
-  `pinpoint` (type: goBILDA Pinpoint, on an I2C port).
-- **Pinpoint** - measure the pod offsets and confirm the pod type and directions in `PinpointConfig`.
+  `pinpoint` (type: goBILDA® Pinpoint Odometry Computer, on I2C port 1).
+- **Pinpoint** - measure the pod offsets (cm) and confirm the pod directions in `PinpointConfig`.
   Keep the robot still during init. Pushing it forward must raise x; pushing it left must raise y.
-- **Shooter gains** - `ShooterConfig` gains are the old hub PIDF values divided by 32767. The loop
-  now runs in our code instead of on the hub, so check them with `opmode/ShooterTuning.java` and
-  FTC Dashboard before a match.
+- **Heading** - driving uses the Pinpoint and switches to the hub IMU if it stops responding.
+  Telemetry shows the source. Init with the robot facing "forward", or press Options after starting.
+- **Shooter speed by distance** - tune `kF`/`kP` first, then log shots with `Shooter Tuning` (cross
+  spins, right bumper feeds, D-pad up/down +/-100 RPM, right/left +/-20) in the
+  [shot sheet](https://docs.google.com/spreadsheets/d/16r7nB4t3MRqlgbPGWhj7yAOsCVtey_WXoxzIo6dWu1I/edit).
+  Paste the two lines from its Code tab into `ShooterConfig`, fill in `FieldConfig`, check the distance
+  in TeleOp telemetry against a tape measure, then set `USE_DISTANCE_TABLE = true`.
+- **Shooter gains** - both motors drive one flywheel, so one loop averages the two encoders and sends
+  both motors the same power. Speeds are motor RPM (28 ticks per turn). The gains are the old hub PIDF
+  values converted to RPM; check them with `opmode/ShooterTuning.java` and FTC Dashboard before a
+  match. The left and right encoder readings should be nearly equal and both positive.

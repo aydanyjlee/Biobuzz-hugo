@@ -4,13 +4,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Configs.FlowerConfig;
 import org.firstinspires.ftc.teamcode.Configs.IntakeConfig;
-import org.firstinspires.ftc.teamcode.Configs.ShooterConfig;
 import org.firstinspires.ftc.teamcode.commands.DriveFieldCentric;
 import org.firstinspires.ftc.teamcode.commands.IdleShooter;
 import org.firstinspires.ftc.teamcode.commands.ResetImu;
 import org.firstinspires.ftc.teamcode.commands.RunIntake;
 import org.firstinspires.ftc.teamcode.commands.SetFlowerPosition;
 import org.firstinspires.ftc.teamcode.commands.SetShooterVelocity;
+import org.firstinspires.ftc.teamcode.commands.SetUpwardCell;
 import org.firstinspires.ftc.teamcode.lib.CommandScheduler;
 import org.firstinspires.ftc.teamcode.lib.GamepadButton;
 import org.firstinspires.ftc.teamcode.lib.Trigger;
@@ -28,11 +28,12 @@ public class TeleOp extends LinearOpMode {
     public void runOpMode() {
         CommandScheduler.getInstance().reset();
 
-        DrivetrainSubsystem drivetrain = new DrivetrainSubsystem(hardwareMap);
+        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
+        DrivetrainSubsystem drivetrain = new DrivetrainSubsystem(hardwareMap,
+                pinpoint::getHeadingDegrees, pinpoint::isHeadingReady);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         FlowerSubsystem flower = new FlowerSubsystem(hardwareMap);
-        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
 
         CommandScheduler.getInstance().setDefaultCommand(drivetrain,
                 new DriveFieldCentric(drivetrain,
@@ -62,10 +63,17 @@ public class TeleOp extends LinearOpMode {
                 .whenActive(eject)
                 .whenInactive(eject);
 
-        SetShooterVelocity spinUp = new SetShooterVelocity(shooter, () -> ShooterConfig.SHOOT_VELOCITY);
+        SetShooterVelocity spinUp = new SetShooterVelocity(shooter,
+                () -> shooter.rpmForDistance(pinpoint.getDistanceToCellCm()));
         new GamepadButton(gamepad1, GamepadButton.Button.RIGHT_BUMPER)
                 .whenActive(spinUp)
                 .whenInactive(spinUp);
+
+        // Press whenever our HIVE tips: up if the far CELL is now facing up, down for the audience side.
+        new GamepadButton(gamepad1, GamepadButton.Button.DPAD_UP)
+                .whenActive(new SetUpwardCell(pinpoint, true));
+        new GamepadButton(gamepad1, GamepadButton.Button.DPAD_DOWN)
+                .whenActive(new SetUpwardCell(pinpoint, false));
 
         // Square (X) and triangle (Y) are locked out while spinning up; cross (A) always works.
         new Trigger(() -> gamepad1.x && !gamepad1.right_bumper)
@@ -80,6 +88,8 @@ public class TeleOp extends LinearOpMode {
         while (opModeIsActive()) {
             CommandScheduler.getInstance().run();
             pinpoint.addTelemetry(telemetry);
+            drivetrain.addTelemetry(telemetry);
+            shooter.addTelemetry(telemetry);
             telemetry.update();
         }
     }

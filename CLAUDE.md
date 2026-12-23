@@ -23,7 +23,10 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
   in the loop, under ~10 lines of actual logic. No control math in `opmode/`.
 - PID/PIDF gains and feedforward terms are self-rolled in each subsystem's `periodic()`, reading
   live from `Configs` (not the SDK's built-in hub PIDF) — see `ShooterSubsystem`
-  (velocity, shared gains across two motors) as the reference pattern.
+  (velocity, one loop driving two motors on the same flywheel) as the reference pattern.
+- Units: distances in cm, angles in degrees, flywheel speed in motor RPM, with the unit in the name
+  (`getXCm`, `headingDegrees`, `targetRpm`).
+  Convert to radians only inside trig calls.
 - Minimal comments: 1-2 lines max per class/method, only where the why isn't obvious.
 - Naming: motors/servos are `camelCase` and describe the mechanism + side
   (`flowerLeft`/`flowerRight`, `rightShooter`/`leftShooter`, `intakeMotor`). File name

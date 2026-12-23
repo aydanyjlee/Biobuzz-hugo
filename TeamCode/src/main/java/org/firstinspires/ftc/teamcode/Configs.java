@@ -15,16 +15,35 @@ public final class Configs {
         public static final String LEFT_MOTOR_NAME = "shooterL";
         public static final String RIGHT_MOTOR_NAME = "shooterR";
 
-        // Hub PIDF gains from the OnBot Java version (82.5 / 0 / 0.05 / 13.191) divided by 32767,
-        // since the hub's output is a 16-bit integer and ours is motor power in [-1, 1].
-        public static double kP = 0.00252;
-        public static double kI = 0.0;
-        public static double kD = 0.0000015;
-        public static double kF = 0.0004026;
+        // Bare goBILDA Yellow Jacket motor (6000 RPM, no gearbox), so all speeds are motor RPM.
+        public static double TICKS_PER_REV = 28;
 
-        public static double SHOOT_VELOCITY = 1337.5;
+        // Power per RPM of error. Same response as the OnBot Java hub gains (82.5 / 0 / 0.05 / 13.191).
+        public static double kP = 0.001176;
+        public static double kI = 0.0;
+        public static double kD = 0.0000007;
+        public static double kF = 0.00018788;
+
+        // Speed by distance, closest first. Paste both lines from the "Code" tab of the shot sheet.
+        public static double[] SHOT_DISTANCES_CM = {};
+        public static double[] SHOT_RPMS = {};
+
+        // Turn on once the table above and every FieldConfig TODO are filled in and checked.
+        public static boolean USE_DISTANCE_TABLE = false;
+
+        // Used when the table is off or empty, or the distance is unknown.
+        public static double SHOOT_RPM = 2866;
+
+        // Shooter Tuning only: starting speed and how much each D-pad press changes it.
+        public static double TEST_RPM = 2866;
+        public static double TEST_COARSE_STEP_RPM = 100;
+        public static double TEST_FINE_STEP_RPM = 20;
+
         public static double IDLE_POWER = 0.25;
-        public static double VELOCITY_TOLERANCE = 40;
+        public static double RPM_TOLERANCE = 86;
+
+        // If one encoder reads 0 while the other is above this, its cable is treated as unplugged.
+        public static double ENCODER_FAULT_RPM = 300;
     }
 
     // Positive roller power pulls in; negative index power feeds the shooter.
@@ -73,12 +92,36 @@ public final class Configs {
 
         // TODO: measure on the robot, from its center to each pod.
         // X (forward) pod: left of center is positive. Y (strafe) pod: ahead of center is positive.
-        public static double X_POD_OFFSET_MM = 0.0;
-        public static double Y_POD_OFFSET_MM = 0.0;
+        public static double X_POD_OFFSET_CM = 0.0;
+        public static double Y_POD_OFFSET_CM = 0.0;
+
+        public static GoBildaOdometryPods POD_TYPE = GoBildaOdometryPods.goBILDA_4_BAR_POD;
 
         // TODO: confirm. X must increase driving forward, Y must increase strafing left.
-        public static GoBildaOdometryPods POD_TYPE = GoBildaOdometryPods.goBILDA_4_BAR_POD;
         public static EncoderDirection X_POD_DIRECTION = EncoderDirection.FORWARD;
         public static EncoderDirection Y_POD_DIRECTION = EncoderDirection.FORWARD;
+
+        // How long without a good reading before driving falls back to the hub IMU.
+        public static double HEADING_TIMEOUT_SECONDS = 0.1;
+
+        // Longer than this without a good reading and x/y can't be trusted again until the next init.
+        public static double POSITION_TIMEOUT_SECONDS = 0.5;
+    }
+
+    // Field positions seen from the audience: (0, 0) is the field center, +X is away from the
+    // audience, +Y is left, and heading 0 faces away from the audience (counterclockwise-positive).
+    @Config
+    public static class FieldConfig {
+        // TODO: where the robot's center is, and which way it faces, when init is pressed.
+        public static double START_X_CM = 0.0;
+        public static double START_Y_CM = 0.0;
+        public static double START_HEADING_DEGREES = 0.0;
+
+        // TODO: measure to the center of the upward CELL. HIVE_Y is negative if our HIVE is on the right.
+        public static double CELL_X_CM = 0.0;
+        public static double HIVE_Y_CM = 0.0;
+
+        // TODO: confirm at field setup. Far means the CELL on the side away from the audience.
+        public static boolean FAR_CELL_UP_AT_START = true;
     }
 }
