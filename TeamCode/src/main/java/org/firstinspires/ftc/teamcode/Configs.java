@@ -19,7 +19,7 @@ public final class Configs {
         public static double TICKS_PER_REV = 28;
 
         // Power per RPM of error. Same response as the OnBot Java hub gains (82.5 / 0 / 0.05 / 13.191).
-        public static double kP = 0.001176;
+        public static double kP = 0.001196;
         public static double kI = 0.0;
         public static double kD = 0.0000007;
         public static double kF = 0.00018788;
@@ -32,14 +32,14 @@ public final class Configs {
         public static boolean USE_DISTANCE_TABLE = false;
 
         // Used when the table is off or empty, or the distance is unknown.
-        public static double SHOOT_RPM = 2866;
+        public static double SHOOT_RPM = 2920;
 
         // Shooter Tuning only: starting speed and how much each D-pad press changes it.
         public static double TEST_RPM = 2866;
         public static double TEST_COARSE_STEP_RPM = 100;
         public static double TEST_FINE_STEP_RPM = 20;
 
-        public static double IDLE_POWER = 0.25;
+        public static double IDLE_POWER = 0.35;
         public static double RPM_TOLERANCE = 86;
 
         // If one encoder reads 0 while the other is above this, its cable is treated as unplugged.
@@ -52,11 +52,11 @@ public final class Configs {
         public static final String INTAKE_MOTOR_NAME = "intake";
         public static final String INDEX_MOTOR_NAME = "index";
 
-        public static double INTAKE_ROLLER_POWER = 0.9;
-        public static double INTAKE_INDEX_POWER = 0.25;
+        public static double INTAKE_ROLLER_POWER = 1;
+        public static double INTAKE_INDEX_POWER = 0.17;
 
         public static double FEED_ROLLER_POWER = 0.8;
-        public static double FEED_INDEX_POWER = -0.8;
+        public static double FEED_INDEX_POWER = -1;
 
         public static double EJECT_ROLLER_POWER = -0.8;
         public static double EJECT_INDEX_POWER = 0.815;
