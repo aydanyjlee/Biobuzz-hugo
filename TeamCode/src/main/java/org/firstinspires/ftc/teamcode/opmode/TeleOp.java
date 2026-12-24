@@ -2,11 +2,13 @@ package org.firstinspires.ftc.teamcode.opmode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Configs.FieldConfig;
 import org.firstinspires.ftc.teamcode.Configs.FlowerConfig;
 import org.firstinspires.ftc.teamcode.Configs.IntakeConfig;
 import org.firstinspires.ftc.teamcode.commands.DriveFieldCentric;
 import org.firstinspires.ftc.teamcode.commands.IdleShooter;
 import org.firstinspires.ftc.teamcode.commands.ResetImu;
+import org.firstinspires.ftc.teamcode.commands.ResetPosition;
 import org.firstinspires.ftc.teamcode.commands.RunIntake;
 import org.firstinspires.ftc.teamcode.commands.SetFlowerPosition;
 import org.firstinspires.ftc.teamcode.commands.SetShooterVelocity;
@@ -20,15 +22,20 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 
-// Robot entry point: wires subsystems and bindings once, then the scheduler drives every loop.
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "Petrichor TeleOp")
-public class TeleOp extends LinearOpMode {
+// Shared by RedTeleOp and BlueTeleOp: wires subsystems and bindings once, then the scheduler drives every loop.
+public abstract class TeleOp extends LinearOpMode {
+
+    private final boolean blueAlliance;
+
+    protected TeleOp(boolean blueAlliance) {
+        this.blueAlliance = blueAlliance;
+    }
 
     @Override
     public void runOpMode() {
         CommandScheduler.getInstance().reset();
 
-        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap);
+        PinpointSubsystem pinpoint = new PinpointSubsystem(hardwareMap, blueAlliance);
         DrivetrainSubsystem drivetrain = new DrivetrainSubsystem(hardwareMap,
                 pinpoint::getHeadingDegrees, pinpoint::isHeadingReady);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
@@ -74,6 +81,18 @@ public class TeleOp extends LinearOpMode {
                 .whenActive(new SetUpwardCell(pinpoint, true));
         new GamepadButton(gamepad1, GamepadButton.Button.DPAD_DOWN)
                 .whenActive(new SetUpwardCell(pinpoint, false));
+
+        // Operator: press only while the driver holds the robot still and flush in that corner.
+        new GamepadButton(gamepad2, GamepadButton.Button.DPAD_UP)
+                .whenActive(new ResetPosition(pinpoint, "LOADING corner",
+                        () -> FieldConfig.LOADING_CORNER_X_CM,
+                        () -> FieldConfig.LOADING_CORNER_Y_CM,
+                        () -> FieldConfig.LOADING_CORNER_HEADING_DEGREES));
+        new GamepadButton(gamepad2, GamepadButton.Button.DPAD_DOWN)
+                .whenActive(new ResetPosition(pinpoint, "GARDEN corner",
+                        () -> FieldConfig.GARDEN_CORNER_X_CM,
+                        () -> FieldConfig.GARDEN_CORNER_Y_CM,
+                        () -> FieldConfig.GARDEN_CORNER_HEADING_DEGREES));
 
         // Square (X) and triangle (Y) are locked out while spinning up; cross (A) always works.
         new Trigger(() -> gamepad1.x && !gamepad1.right_bumper)

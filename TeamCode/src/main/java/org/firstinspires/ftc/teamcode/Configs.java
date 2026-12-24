@@ -104,24 +104,32 @@ public final class Configs {
         // How long without a good reading before driving falls back to the hub IMU.
         public static double HEADING_TIMEOUT_SECONDS = 0.1;
 
-        // Longer than this without a good reading and x/y can't be trusted again until the next init.
+        // Longer than this without a good reading and x/y can't be trusted again until a corner reset or init.
         public static double POSITION_TIMEOUT_SECONDS = 0.5;
     }
 
     // Field positions seen from the audience: (0, 0) is the field center, +X is away from the
     // audience, +Y is left, and heading 0 faces away from the audience (counterclockwise-positive).
+    // Enter RED values only. Blue TeleOp turns them 180 degrees, because the field is symmetric that way.
     @Config
     public static class FieldConfig {
-        // TODO: where the robot's center is, and which way it faces, when init is pressed.
+        // TODO: where the robot's center is, and which way it faces, when init is pressed. Read at init only.
         public static double START_X_CM = 0.0;
         public static double START_Y_CM = 0.0;
         public static double START_HEADING_DEGREES = 0.0;
 
-        // TODO: measure to the center of the upward CELL. HIVE_Y is negative if our HIVE is on the right.
+        // Corner resets: the robot's center when pushed flush into the corner, facing away from the audience.
+        // TODO: replace 156 (a guess: 179 cm from field center to wall, minus half of an 18 in robot).
+        public static double LOADING_CORNER_X_CM = 156.0;
+        public static double LOADING_CORNER_Y_CM = 156.0;
+        public static double LOADING_CORNER_HEADING_DEGREES = 0.0;
+
+        public static double GARDEN_CORNER_X_CM = -156.0;
+        public static double GARDEN_CORNER_Y_CM = 156.0;
+        public static double GARDEN_CORNER_HEADING_DEGREES = 0.0;
+
+        // TODO: measure from the field center to the center of the red HIVE's upward CELL. Both are positive.
         public static double CELL_X_CM = 0.0;
         public static double HIVE_Y_CM = 0.0;
-
-        // TODO: confirm at field setup. Far means the CELL on the side away from the audience.
-        public static boolean FAR_CELL_UP_AT_START = true;
     }
 }

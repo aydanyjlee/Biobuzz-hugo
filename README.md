@@ -48,7 +48,10 @@ Construct subsystems, bind gamepad buttons to commands via `GamepadButton`/`Trig
 default commands, then loop `CommandScheduler.getInstance().run()`. No control logic, no math —
 if you're computing something here, it belongs in a subsystem or command instead.
 
-## Controls (gamepad 1, `Petrichor TeleOp`)
+Run `Petrichor Red` or `Petrichor Blue` to match the alliance. The controls are the same; only the
+start position, corners, HIVE and starting CELL differ.
+
+## Controls (gamepad 1)
 
 | Input | Action |
 |---|---|
@@ -61,13 +64,28 @@ if you're computing something here, it belongs in a subsystem or command instead
 | D-pad up / down | Tell the robot our far / audience-side CELL is the one facing up (press after each tip) |
 | Square / triangle / cross | Flower low / high / mid (square and triangle are ignored while right bumper is held) |
 
+## Controls (gamepad 2)
+
+| Input | Action |
+|---|---|
+| D-pad up | Reset position to our LOADING ZONE corner (red: far side, blue: audience side) |
+| D-pad down | Reset position to our GARDEN corner (red: audience side, blue: far side) |
+
+Press only when the robot is still and flush against both walls. It must face away from the audience on
+red and toward the audience on blue, which is to the drivers' left on both.
+Telemetry shows the last reset. Driving "forward" doesn't change (that is Options on gamepad 1).
+
 ## Before running on the robot
 
 - **Names** - the hardware config on the Driver Station must have `FL`, `FR`, `BL`, `BR`, `imu`,
   `intake`, `index`, `shooterL`, `shooterR`, `flowerL`, `flowerR`,
   `pinpoint` (type: goBILDA® Pinpoint Odometry Computer, on I2C port 1).
 - **Pinpoint** - measure the pod offsets (cm) and confirm the pod directions in `PinpointConfig`.
-  Keep the robot still during init. Pushing it forward must raise x; pushing it left must raise y.
+  Keep the robot still during init. In `Petrichor Red` with start heading 0,
+  pushing it forward must raise x and pushing it left must raise y (blue is the opposite).
+- **Corner resets** - square the robot in each red corner, measure from its center to both walls, and
+  set each `*_CORNER_X_CM` / `*_CORNER_Y_CM` in `FieldConfig` to 179 minus that (then add the sign).
+  The defaults assume an 18 in robot. Everything in `FieldConfig` is a RED value; blue is worked out from it.
 - **Heading** - driving uses the Pinpoint and switches to the hub IMU if it stops responding.
   Telemetry shows the source. Init with the robot facing "forward", or press Options after starting.
 - **Shooter speed by distance** - tune `kF`/`kP` first, then log shots with `Shooter Tuning` (cross
